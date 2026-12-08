@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useParams } from 'common'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useInView } from 'react-intersection-observer'
@@ -24,6 +23,7 @@ import { FormSection, FormSectionContent } from '@/components/ui/Forms/FormSecti
 import { NoPermission } from '@/components/ui/NoPermission'
 import { useOrganizationCustomerProfileQuery } from '@/data/organizations/organization-customer-profile-query'
 import { useOrganizationCustomerProfileUpdateMutation } from '@/data/organizations/organization-customer-profile-update-mutation'
+import { useOrganizationSlug } from '@/hooks/misc/routeParams'
 import { FGA_PERMISSIONS, useAsyncCheckPermissionsV2 } from '@/hooks/misc/useCheckPermissionsV2'
 
 const FORM_ID = 'org-billing-email'
@@ -33,7 +33,7 @@ const formSchema = z.object({
 })
 
 const BillingEmail = () => {
-  const { slug } = useParams()
+  const slug = useOrganizationSlug()
 
   const { can: canReadBillingEmail, isSuccess: isPermissionsLoaded } = useAsyncCheckPermissionsV2(
     FGA_PERMISSIONS.ORGANIZATION.BILLING_READ
@@ -69,8 +69,6 @@ const BillingEmail = () => {
     if (!canUpdateBillingData) {
       return toast.error('You do not have the required permissions to update this organization')
     }
-    if (!slug) return console.error('Slug is required')
-
     const additional_emails = parseEmails(values.additionalBillingEmails)
     updateCustomerProfile(
       {
