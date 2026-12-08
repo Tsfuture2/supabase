@@ -1,5 +1,5 @@
-import { useNavigate } from '@tanstack/react-router'
-import { safeLocalStorage, useParams } from 'common'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import { safeLocalStorage } from 'common'
 import { partition } from 'lodash'
 import {
   createContext,
@@ -16,6 +16,7 @@ import { buildTableEditorUrl } from '@/components/grid/SupabaseGrid.utils'
 import type { SqlSnippetSource } from '@/components/interfaces/SQLEditor/querySource'
 import type { EditorType } from '@/components/layouts/editors/EditorsLayout.hooks'
 import type { ENTITY_TYPE } from '@/data/entity-types/entity-type-constants'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 import { navigateToUrl } from '@/lib/navigation'
 
 export type TabRouter = {
@@ -25,7 +26,8 @@ export type TabRouter = {
 
 export const useTabRouter = (): TabRouter => {
   const navigate = useNavigate()
-  const { ref, schema } = useParams()
+  const ref = useProjectRef()
+  const schema = useSearch({ strict: false, select: (s) => s.schema })
 
   return useMemo(
     () => ({
@@ -676,13 +678,15 @@ export type TabsState = ReturnType<typeof createTabsState>
 
 export const TabsStateContext = createContext<TabsState>(createTabsState(''))
 
-export const TabsStateContextProvider = ({ children }: PropsWithChildren) => {
-  const { ref: projectRef } = useParams()
-  const [state, setState] = useState(createTabsState(projectRef ?? ''))
+export const TabsStateContextProvider = ({
+  children,
+  projectRef,
+}: PropsWithChildren<{ projectRef: string | undefined }>) => {
+  const [state, setState] = useState(() => createTabsState(projectRef ?? ''))
 
   useEffect(() => {
     if (typeof window !== 'undefined' && !!projectRef) {
-      setState(createTabsState(projectRef ?? ''))
+      setState(createTabsState(projectRef))
     }
   }, [projectRef])
 
