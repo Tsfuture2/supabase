@@ -1,6 +1,5 @@
 import { SupportCategories } from '@supabase/shared-types/out/constants'
 import { Link } from '@tanstack/react-router'
-import { useParams } from 'common'
 import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Button } from 'ui'
@@ -22,6 +21,7 @@ import { UpgradePlanButton } from '@/components/ui/UpgradePlanButton'
 import { useEnablePhysicalBackupsMutation } from '@/data/database/enable-physical-backups-mutation'
 import { useProjectDetailQuery } from '@/data/projects/project-detail-query'
 import { READ_REPLICAS_MAX_COUNT } from '@/data/read-replicas/replicas-query'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 import { useSelectedOrganizationQuery } from '@/hooks/misc/useSelectedOrganization'
 import { useSelectedProjectQuery } from '@/hooks/misc/useSelectedProject'
 import { DOCS_URL } from '@/lib/constants'
@@ -37,7 +37,7 @@ export const ReadReplicaEligibilityWarnings = ({
   eligibility,
   onRecommendCompute,
 }: ReadReplicaEligibilityWarningsProps) => {
-  const { ref: projectRef } = useParams()
+  const projectRef = useProjectRef()
   const { data: org } = useSelectedOrganizationQuery()
   const { data: project } = useSelectedProjectQuery()
   const planId = org?.plan?.id
