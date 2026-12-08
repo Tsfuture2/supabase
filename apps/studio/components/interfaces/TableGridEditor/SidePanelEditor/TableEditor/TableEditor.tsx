@@ -1,5 +1,4 @@
 import { isEmpty, noop } from 'lodash'
-import { parseAsString, useQueryState } from 'nuqs'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Badge, Checkbox, Input, SidePanel } from 'ui'
@@ -32,6 +31,7 @@ import { CONSTRAINT_TYPE, useTableConstraintsQuery } from '@/data/database/const
 import { useForeignKeyConstraintsQuery } from '@/data/database/foreign-key-constraints-query'
 import { useEnumeratedTypesQuery } from '@/data/enumerated-types/enumerated-types-query'
 import { useCustomContent } from '@/hooks/custom-content/useCustomContent'
+import { createQueryHooks } from '@/hooks/misc/createQueryHooks'
 import { useChanged } from '@/hooks/misc/useChanged'
 import { useIsFeatureEnabled } from '@/hooks/misc/useIsFeatureEnabled'
 import { useQuerySchemaState } from '@/hooks/misc/useSchemaQueryState'
@@ -43,6 +43,8 @@ import type { SafePostgresTable } from '@/lib/postgres-types'
 import { useTrack } from '@/lib/telemetry/track'
 import { type PlainObject } from '@/lib/type-helpers'
 import { TableEditorStateContext, useTableEditorStateSnapshot } from '@/state/table-editor'
+
+const { useQueryState } = createQueryHooks()
 
 type SaveTableParamsFor<Action extends SaveTableParams['action']> = Extract<
   SaveTableParams,
@@ -103,10 +105,10 @@ export const TableEditor = ({
   const { realtimeAll: realtimeEnabled } = useIsFeatureEnabled(['realtime:all'])
   const { docsRowLevelSecurityGuidePath } = useCustomContent(['docs:row_level_security_guide_path'])
 
-  const [createParam, setCreateParam] = useQueryState(
-    'create',
-    parseAsString.withOptions({ history: 'replace' })
-  )
+  // Mounted via SidePanelEditor on both `/project/$ref/editor/**` and `/project/$ref/database/**`,
+  // so this read must stay `strict: false` to avoid throwing outside the editor layout.
+  const [create, setCreate] = useQueryState('create')
+  const shouldCreateTable = create === 'table'
   const { data: project } = useSelectedProjectQuery()
   const { selectedSchema } = useQuerySchemaState()
 
@@ -305,11 +307,11 @@ export const TableEditor = ({
   }
 
   useEffect(() => {
-    if (createParam === 'table' && snap.ui.open === 'none') {
+    if (shouldCreateTable && snap.ui.open === 'none') {
       tableEditorApi.onAddTable()
-      setCreateParam(null)
+      void setCreate(null)
     }
-  }, [tableEditorApi, setCreateParam, snap.ui.open, createParam])
+  }, [tableEditorApi, setCreate, snap.ui.open, shouldCreateTable])
 
   useEffect(() => {
     if (visibleChanged && visible) {

@@ -1,44 +1,40 @@
-import { LOCAL_STORAGE_KEYS, safeLocalStorage, useParams } from 'common'
-import { parseAsString, useQueryState } from 'nuqs'
-import { useEffect, useMemo } from 'react'
+import { LOCAL_STORAGE_KEYS, safeLocalStorage } from 'common'
+import { useCallback, useEffect, useMemo } from 'react'
 
-/**
- * This hook wraps useQueryState because useQueryState imports app router for some reason which breaks the SSR in
- * the playwright tests. I've localized the issue to "NODE_ENV='test'" in the playwright tests.
- */
-const useIsomorphicUseQueryState = (defaultSchema: string) => {
-  if (typeof window === 'undefined') {
-    return [defaultSchema, () => {}] as const
-  } else {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    return useQueryState(
-      'schema',
-      parseAsString.withDefault(defaultSchema).withOptions({
-        clearOnDefault: false,
-      })
-    )
-  }
-}
+import { createQueryHooks } from './createQueryHooks'
+import { useProjectRef } from '@/hooks/misc/routeParams'
+
+const { useQueryState } = createQueryHooks()
 
 export const useQuerySchemaState = () => {
-  const { ref } = useParams()
+  const ref = useProjectRef()
 
-  const defaultSchema =
-    ref && ref.length > 0
-      ? safeLocalStorage.getItem(LOCAL_STORAGE_KEYS.LAST_SELECTED_SCHEMA(ref)) || 'public'
-      : 'public'
+  // Cache the original default schema per project ref so another tab writing to
+  // localStorage cannot silently shift the fallback schema mid-session (e.g. saving a
+  // table into the wrong schema).
+  const defaultSchema = useMemo(
+    () =>
+      typeof window === 'undefined'
+        ? 'public'
+        : safeLocalStorage.getItem(LOCAL_STORAGE_KEYS.LAST_SELECTED_SCHEMA(ref)) || 'public',
+    [ref]
+  )
 
-  // cache the original default schema so that it's not changed by another tab and cause issues in the app (saving a
-  // table on the wrong schema)
-  const originalDefaultSchema = useMemo(() => defaultSchema, [ref])
-  const [schema, setSelectedSchema] = useIsomorphicUseQueryState(originalDefaultSchema)
+  const [urlSchema, setSchema] = useQueryState('schema')
+  const selectedSchema = urlSchema || defaultSchema
+
+  const setSelectedSchema = useCallback(
+    (nextSchema: string | null) => {
+      if (typeof window !== 'undefined') void setSchema(nextSchema)
+    },
+    [setSchema]
+  )
 
   useEffect(() => {
-    // Update the schema in local storage on every change
-    if (ref && ref.length > 0) {
-      safeLocalStorage.setItem(LOCAL_STORAGE_KEYS.LAST_SELECTED_SCHEMA(ref), schema)
+    if (ref.length > 0) {
+      safeLocalStorage.setItem(LOCAL_STORAGE_KEYS.LAST_SELECTED_SCHEMA(ref), selectedSchema)
     }
-  }, [schema, ref])
+  }, [selectedSchema, ref])
 
-  return { selectedSchema: schema, setSelectedSchema }
+  return useMemo(() => ({ selectedSchema, setSelectedSchema }), [selectedSchema, setSelectedSchema])
 }

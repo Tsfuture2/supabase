@@ -1,9 +1,7 @@
 import * as Sentry from '@sentry/react'
 import type { PGTable } from '@supabase/pg-meta'
 import { useQueryClient } from '@tanstack/react-query'
-import { useParams } from 'common'
 import { isEmpty, isUndefined, noop } from 'lodash'
-import { parseAsNativeArrayOf, parseAsString, useQueryStates } from 'nuqs'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { SonnerProgress, StatusIcon } from 'ui'
@@ -55,6 +53,7 @@ import { tableKeys } from '@/data/tables/keys'
 import { invalidateTableMetadata } from '@/data/tables/table-metadata-invalidation'
 import { RetrieveTableResult } from '@/data/tables/table-retrieve-query'
 import { getTables } from '@/data/tables/tables-query'
+import { createQueryHooks } from '@/hooks/misc/createQueryHooks'
 import { useSelectedProjectQuery } from '@/hooks/misc/useSelectedProject'
 import { useConfirmOnClose } from '@/hooks/ui/useConfirmOnClose'
 import { useVisibleKey } from '@/hooks/ui/useVisibleKey'
@@ -66,6 +65,8 @@ import type { DeepReadonly, Prettify } from '@/lib/type-helpers'
 import { useGetImpersonatedRoleState } from '@/state/role-impersonation-state'
 import { useTableEditorStateSnapshot, type TableEditorState } from '@/state/table-editor'
 import { createTabId, useTabsStateSnapshot } from '@/state/tabs'
+
+const { useSetQueryStates } = createQueryHooks('/project/$ref/editor/$id')
 
 export type SaveTableParams =
   | SaveTableParamsNew
@@ -181,16 +182,9 @@ export const SidePanelEditor = ({
   includeColumns = false,
   onTableCreated = noop,
 }: SidePanelEditorProps) => {
-  const { ref } = useParams()
   const snap = useTableEditorStateSnapshot()
   const tabsSnap = useTabsStateSnapshot()
-  const [, setFilterAndSortParams] = useQueryStates(
-    {
-      filter: parseAsNativeArrayOf(parseAsString),
-      sort: parseAsNativeArrayOf(parseAsString),
-    },
-    { history: 'replace' }
-  )
+  const setColumnRules = useSetQueryStates(['filter', 'sort'])
 
   const track = useTrack()
   const queryClient = useQueryClient()
@@ -481,9 +475,9 @@ export const SidePanelEditor = ({
       return column === oldColumnName ? rule.replace(column, newColumnName) : rule
     }
 
-    setFilterAndSortParams((prev) => ({
-      filter: prev.filter?.map(renameColumnRule) ?? null,
-      sort: prev.sort?.map(renameColumnRule) ?? null,
+    void setColumnRules((prev) => ({
+      filter: Array.isArray(prev.filter) ? prev.filter.map(renameColumnRule) : prev.filter,
+      sort: Array.isArray(prev.sort) ? prev.sort.map(renameColumnRule) : prev.sort,
     }))
   }
 
@@ -837,7 +831,7 @@ export const SidePanelEditor = ({
             `Table ${table.name} has been updated but there were some errors. Please check these errors separately.`
           )
         } else {
-          if (ref && payload.name) {
+          if (payload.name) {
             // [Joshen] Only table entities can be updated via the dashboard
             const tabId = createTabId(ENTITY_TYPE.TABLE, { id: targetTable.id })
             tabsSnap.updateTab(tabId, { label: payload.name })
