@@ -1,7 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { act, waitFor } from '@testing-library/react'
-import * as common from 'common'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { getUnifiedLogs, useUnifiedLogsInfiniteQuery } from './unified-logs-infinite-query'
 import {
@@ -16,14 +15,6 @@ import { customRenderHook } from '@/tests/lib/custom-render'
 
 const mockLogs = (rows: ReturnType<typeof createRow>[]) => mockBackendLogs(rows, true)
 
-beforeEach(() => {
-  vi.spyOn(common, 'useFeatureFlags').mockReturnValue({
-    configcat: { otelUnifiedLogs: true },
-    posthog: {},
-    hasLoaded: true,
-  })
-})
-
 const getLiveLogs = (cursor: number) =>
   getUnifiedLogs({
     projectRef: 'default',
@@ -34,7 +25,6 @@ const getLiveLogs = (cursor: number) =>
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.restoreAllMocks()
 })
 
 describe('getUnifiedLogs live polling', () => {

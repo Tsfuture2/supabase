@@ -54,7 +54,7 @@ describe('/project/$ref/editor index redirect', () => {
     addAPIMock({
       method: 'post',
       path: '/platform/pg-meta/:ref/query',
-      response: () => HttpResponse.json([]),
+      response: () => HttpResponse.json<[]>([]),
     })
     mswServer.use(
       http.get('*/api/enabled-features-overrides', () =>
