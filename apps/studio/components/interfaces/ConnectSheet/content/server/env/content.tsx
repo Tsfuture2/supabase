@@ -1,5 +1,3 @@
-import { useParams } from 'common'
-
 import { EnvRow } from '../common/EnvRow'
 import { SecretEnvRow } from '../common/SecretRow'
 import {
@@ -9,9 +7,10 @@ import {
 import { ApiKeysAccessNote } from '@/components/ui/ApiKeysAccessNote'
 import CopyButton from '@/components/ui/CopyButton'
 import { InlineLink } from '@/components/ui/InlineLink'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 
 function ServerEnvContent() {
-  const { ref } = useParams()
+  const ref = useProjectRef()
   const { apiUrl, publishableKey, jwksUrl, secret, buildEnv, canReadAPIKeys, apiKeysGrant } =
     useConnectServerEnv()
 
@@ -69,15 +68,8 @@ function ServerEnvContent() {
 
       <p className="text-sm text-foreground-lighter">
         On Edge Functions these are injected automatically. For other runtimes, copy the values
-        above
-        {ref ? (
-          <>
-            . Manage keys in{' '}
-            <InlineLink href={`/project/${ref}/settings/api-keys`}>API Keys settings</InlineLink>.
-          </>
-        ) : (
-          <span>.</span>
-        )}
+        above. Manage keys in{' '}
+        <InlineLink href={`/project/${ref}/settings/api-keys`}>API Keys settings</InlineLink>.
       </p>
     </div>
   )

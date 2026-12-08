@@ -8,7 +8,6 @@ import {
 } from '@dnd-kit/core'
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable'
 import { useLocation } from '@tanstack/react-router'
-import { useParams } from 'common'
 import { PlusIcon, XIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ReactNode, useState } from 'react'
@@ -31,6 +30,7 @@ import { SortableTab } from './SortableTab'
 import { TabPreview } from './TabPreview'
 import { useTabsScroll } from './Tabs.utils'
 import { DiscardChangesConfirmationDialog } from '@/components/ui-patterns/Dialogs/DiscardChangesConfirmationDialog'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 import { useDashboardHistory } from '@/hooks/misc/useDashboardHistory'
 import { useTrack } from '@/lib/telemetry/track'
 import {
@@ -56,7 +56,7 @@ export const EditorTabs = ({
   isCollapseButtonHidden,
   onTabChange,
 }: EditorTabsProps) => {
-  const { ref } = useParams()
+  const ref = useProjectRef()
   const router = useTabRouter()
   const hasNewTab = useLocation({ select: (location) => location.href.includes('/new') })
   const { setLastVisitedSnippet, setLastVisitedTable, setLastVisitedExplorerTab } =
