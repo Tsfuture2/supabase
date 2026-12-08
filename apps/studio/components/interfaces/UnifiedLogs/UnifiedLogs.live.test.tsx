@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { UnifiedLogs } from './UnifiedLogs'
+import { unifiedLogsSearchSchema } from './UnifiedLogs.constants'
 import { customRender } from '@/tests/lib/custom-render'
 import { addAPIMock } from '@/tests/lib/msw'
 
@@ -129,7 +130,12 @@ describe('UnifiedLogs Live counts and arrival batches', () => {
           <style>{'.opacity-60 { opacity: 0.6; }'}</style>
           <UnifiedLogs />
         </FeatureFlagContext.Provider>,
-        { queryClient, nuqs: { hasMemory: true } }
+        {
+          queryClient,
+          initialUrl: '/project/default/logs',
+          routeId: '/project/$ref/logs/',
+          searchValidator: unifiedLogsSearchSchema,
+        }
       )
       await waitFor(() =>
         expect(screen.getByRole('checkbox', { name: /^Postgres/ })).toHaveAccessibleName(/\b1\b/)
