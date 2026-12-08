@@ -1,7 +1,6 @@
 import '@xyflow/react/dist/style.css'
 
 import { Background, ColorMode, ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
-import { useParams } from 'common'
 import { useTheme } from 'next-themes'
 import { useEffect, useMemo } from 'react'
 
@@ -10,6 +9,7 @@ import { PrimaryDatabaseNode, ReplicationNode } from './Nodes'
 import { getDagreGraphLayout } from './ReplicationDiagram.utils'
 import { useReplicationDestinationsQuery } from '@/data/replication/destinations-query'
 import { checkLocalPipelinesNotSetUp } from '@/data/replication/utils'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 import { timeout } from '@/lib/helpers'
 
 export const ReplicationDiagram = () => {
@@ -30,7 +30,7 @@ const edgeTypes = { smoothstep: SmoothstepEdge }
 const ReplicationDiagramContent = () => {
   const reactFlow = useReactFlow()
   const { resolvedTheme } = useTheme()
-  const { ref: projectRef = 'default' } = useParams()
+  const projectRef = useProjectRef()
 
   // The diagram only ever shows the default cluster (no clusterId).
   const {

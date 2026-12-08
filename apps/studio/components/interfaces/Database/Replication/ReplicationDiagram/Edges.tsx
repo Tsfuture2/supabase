@@ -1,5 +1,5 @@
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type EdgeProps } from '@xyflow/react'
-import { useParams, useReducedMotion } from 'common'
+import { useReducedMotion } from 'common'
 import { useMemo } from 'react'
 
 import { getStatusName } from '../Pipeline.utils'
@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/ReactFlow/EdgeVisual'
 import { useReplicationPipelineStatusQuery } from '@/data/replication/pipeline-status-query'
 import { useReplicationPipelinesQuery } from '@/data/replication/pipelines-query'
+import { useProjectRef } from '@/hooks/misc/routeParams'
 import {
   PipelineStatusRequestStatus,
   usePipelineRequestStatus,
@@ -31,7 +32,7 @@ export const SmoothstepEdge = ({
   markerEnd,
   data,
 }: EdgeProps) => {
-  const { ref: projectRef = 'default' } = useParams()
+  const projectRef = useProjectRef()
   const prefersReducedMotion = useReducedMotion()
   const { identifier, shiftEdgeEnd } = (data || {}) as EdgeData
 
