@@ -61,7 +61,7 @@
     "@types/node": "catalog:",
     "cn": "catalog:",
     "jsdom": "^28.1.0",
-    "knip": "6.32.3",
+    "knip": "6.54.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "rimraf": "^6.0.0",
