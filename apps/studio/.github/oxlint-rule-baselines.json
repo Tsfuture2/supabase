@@ -7,9 +7,7 @@
     "react/no-unstable-nested-components": 27,
     "jsx-a11y/control-has-associated-label": 128,
     "jsx-a11y/label-has-associated-control": 31,
-    "jsx-a11y/no-redundant-roles": 0,
     "jsx-a11y/anchor-is-valid": 3,
-    "valtio/state-snapshot-rule": 1,
     "fga/no-unguarded-migrating": 249,
     "shadcn/no-arbitrary-values": 172,
     "shadcn/no-unknown-classes": 135,
@@ -744,14 +742,10 @@
       "components/ui/Charts/ComposedChart.tsx": 1,
       "components/ui/Charts/ComposedChart.utils.tsx": 2
     },
-    "jsx-a11y/no-redundant-roles": {},
     "jsx-a11y/anchor-is-valid": {
       "components/interfaces/Organization/ProjectClaim/confirm.tsx": 1,
       "components/interfaces/TableGridEditor/GridHeaderActions.tsx": 1,
       "components/layouts/Navigation/LayoutHeader/BreadcrumbsView.tsx": 1
-    },
-    "valtio/state-snapshot-rule": {
-      "state/storage-explorer.tsx": 1
     },
     "fga/no-unguarded-migrating": {
       "components/interfaces/Auth/Hooks/CreateHookSheet.tsx": 1,
