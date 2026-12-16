@@ -2,7 +2,7 @@
   "rules": {
     "react/exhaustive-deps": 155,
     "@tanstack/query/exhaustive-deps": 25,
-    "typescript/no-explicit-any": 643,
+    "typescript/no-explicit-any": 642,
     "no-restricted-exports": 153,
     "react/no-unstable-nested-components": 27,
     "jsx-a11y/control-has-associated-label": 128,
@@ -399,7 +399,7 @@
       "data/reports/v2/auth.config.ts": 13,
       "data/reports/v2/edge-functions.config.ts": 9,
       "data/reports/v2/reports.types.ts": 2,
-      "data/sql/execute-sql-mutation.ts": 6,
+      "data/sql/execute-sql-mutation.ts": 5,
       "data/ssl-enforcement/ssl-enforcement-query.ts": 2,
       "data/sso/sso-config-query.ts": 2,
       "data/storage/analytics-bucket-delete-mutation.ts": 1,
