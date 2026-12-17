@@ -13,6 +13,8 @@ export type OrganizationUpdateVariables = {
   billing_email?: string
   additional_billing_emails?: string[]
   opt_in_tags?: string[]
+  /** A contact that is left out stays as it is, and `null` removes it */
+  organization_contacts?: components['schemas']['UpdateOrganizationBody']['organization_contacts']
 }
 
 export async function updateOrganization({
@@ -21,6 +23,7 @@ export async function updateOrganization({
   billing_email,
   opt_in_tags,
   additional_billing_emails,
+  organization_contacts,
 }: OrganizationUpdateVariables) {
   // @ts-ignore [Joshen] API spec is wrong
   const payload: components['schemas']['UpdateOrganizationBody'] = {}
@@ -28,6 +31,7 @@ export async function updateOrganization({
   if (billing_email) payload.billing_email = billing_email
   if (opt_in_tags) payload.opt_in_tags = opt_in_tags as any
   if (additional_billing_emails) payload.additional_billing_emails = additional_billing_emails
+  if (organization_contacts !== undefined) payload.organization_contacts = organization_contacts
 
   const { data, error } = await patch('/platform/organizations/{slug}', {
     params: { path: { slug } },
@@ -100,6 +104,7 @@ export const useOrganizationUpdateMutation = ({
             name: variables.name || prev.name,
             billing_email: variables.billing_email || prev.billing_email,
             opt_in_tags: variables.opt_in_tags || prev.opt_in_tags,
+            organization_contacts: data.organization_contacts,
           }
         }
       )
